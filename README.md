@@ -189,7 +189,7 @@ CONNECTOR_STATISTICS_MAX_FILE_AGE=1d
 CONNECTOR_STATISTICS_MAX_FILE_SIZE=256MB
 ```
 
-Each file contains `startedAt`, `finishedAt`, `records`, `batches`, `averageBatchMillis`, and `samples`; counters are relative to that file. The connector requests the lightweight variant of the TrustDeck statistics endpoints: table row counts are PostgreSQL estimates (`recordCountExact: false`) with a running insert counter per table (`insertedRecordCount`), and project entity and pseudonym counts are `null`. This avoids scanning large tables on every sample; insert rates follow from the difference between two samples.
+Each file contains `startedAt`, `finishedAt`, `records`, `batches`, `averageBatchMillis`, and `samples`; counters are relative to that file. The connector requests the lightweight variant of the TrustDeck statistics endpoints: table row counts are PostgreSQL estimates (`recordCountExact: false`) with a running insert counter per table (`insertedRecordCount`). Since backend v2.12.0, the backend keeps the number of pseudonyms and entities up to date on every write, so the project's entity and pseudonym counts are always present and exact; older backends leave them `null`. Since backend v2.12.1, the row count of the `pseudonym` table is exact as well (`recordCountExact: true`). This avoids scanning large tables on every sample; insert rates follow from the difference between two samples.
 
 In Docker, files are written to `/app/statistics`, mounted from `STATISTICS_HOST_DIR` (default `statistics/` in the repository root). The directory must be writable by UID 10001; `connector.sh` creates it with the right owner.
 
